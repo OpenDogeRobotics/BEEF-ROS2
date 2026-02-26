@@ -1,0 +1,21 @@
+# RRBot控制器配置文件
+# 定义了控制器管理器和各种控制器的参数
+
+# 控制器管理器配置
+controller_manager:
+  ros__parameters:
+    update_rate: 10  # 控制器更新频率，单位Hz
+
+    # 关节状态广播器 - 发布所有关节的当前状态
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+
+# 前向位置控制器配置
+forward_position_controller:
+  ros__parameters:
+    type: forward_command_controller/ForwardCommandController  # 控制器类型
+    joints:  # 控制的关节列表
+      - joint1  # 第一个关节
+      - joint2  # 第二个关节
+    interface_name: position  # 控制的接口类型：位置控制

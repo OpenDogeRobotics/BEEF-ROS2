@@ -1,0 +1,37 @@
+# 关节轨迹控制器配置
+# 定义了关节轨迹控制器的详细参数
+
+joint_trajectory_position_controller:
+  ros__parameters:
+    # 控制器类型：关节轨迹控制器
+    type: joint_trajectory_controller/JointTrajectoryController
+
+    # 控制的关节列表
+    joints:
+      - joint1  # 第一个关节
+      - joint2  # 第二个关节
+
+    # 命令接口类型（发送到硬件的接口）
+    command_interfaces:
+      - position  # 位置控制接口
+
+    # 状态接口类型（从硬件读取的接口）
+    state_interfaces:
+      - position  # 位置状态接口
+
+    # 动作监控频率（Hz）
+    action_monitor_rate: 20.0 # 默认20Hz
+
+    # 是否允许部分关节目标
+    allow_partial_joints_goal: false # 默认false
+    
+    # 是否从期望状态插值
+    interpolate_from_desired_state: true
+    
+    # 是否允许在目标轨迹中积分
+    allow_integration_in_goal_trajectories: true
+    
+    # 约束配置
+    constraints:
+      stopped_velocity_tolerance: 0.01 # 停止速度容差，默认0.01
+      goal_time: 0.0 # 目标时间，0.0表示立即开始，默认0.0

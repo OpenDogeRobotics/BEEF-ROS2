@@ -1,0 +1,36 @@
+# 关节轨迹控制器发布器配置
+# 定义了用于测试的关节轨迹序列
+
+publisher_joint_trajectory_controller:
+  ros__parameters:
+    # 控制器名称
+    controller_name: "joint_trajectory_position_controller"
+    
+    # 发布间隔时间（秒）
+    wait_sec_between_publish: 6
+
+    # 目标轨迹序列名称列表
+    goal_names: ["pos1", "pos2", "pos3", "pos4"]
+    
+    # 具体的目标位置轨迹（弧度）
+    pos1:
+      positions: [0.785, 0.785]    # 位置1：两个关节都转到45度
+    pos2:
+      positions: [0.0, 0.0]        # 位置2：两个关节都回到0度
+    pos3:
+      positions: [-0.785, -0.785]  # 位置3：两个关节都转到-45度
+    pos4:
+      positions: [0.0, 0.0]        # 位置4：两个关节都回到0度
+
+    # 关节名称列表，与位置数组的顺序对应
+    joints:
+      - joint1  # 第一个关节
+      - joint2  # 第二个关节
+
+    # 是否检查起始点
+    check_starting_point: false
+    
+    # 起始点限制范围（当check_starting_point为true时生效）
+    starting_point_limits:
+      joint1: [-0.1,0.1]  # 关节1的起始位置限制
+      joint2: [-0.1,0.1]  # 关节2的起始位置限制

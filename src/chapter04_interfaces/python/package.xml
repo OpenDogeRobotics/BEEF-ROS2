@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>chapter04_interfaces_python</name>
+  <version>0.0.1</version>
+  <description>第4章：接口开发实战（Python版）</description>
+  <maintainer email="your_email@example.com">Your Name</maintainer>
+  <license>Apache License 2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>chapter04_interfaces_cpp</exec_depend>
+</package> 

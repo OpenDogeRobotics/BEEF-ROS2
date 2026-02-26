@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>dds_demo</name>
+  <version>0.0.1</version>
+  <description>第8章DDS与ROS2 Python示例，包含性能测试、QoS配置等。</description>
+  <maintainer email="user@todo.todo">TODO Maintainer</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <export>
+  </export>
+</package>

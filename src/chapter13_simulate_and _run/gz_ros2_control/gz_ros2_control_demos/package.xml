@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!-- gz_ros2_control_demos 包的元数据配置文件 -->
+<!-- 该包提供了 Gazebo 与 ROS2 控制系统集成的各种演示示例 -->
+<package format="3">
+  <!-- 包名称 -->
+  <name>gz_ros2_control_demos</name>
+  <!-- 包版本号 -->
+  <version>3.0.3</version>
+  <!-- 包描述信息 -->
+  <description>gz_ros2_control 演示包 - 提供 Gazebo 仿真环境下的机器人控制示例</description>
+
+  <!-- 包维护者信息 -->
+  <maintainer email="ahcorde@osrfoundation.org">Alejandro Hernandez</maintainer>
+
+  <!-- 开源许可证 -->
+  <license>Apache License 2.0</license>
+
+  <!-- 项目相关链接 -->
+  <url type="website">https://github.com/ros-controls/gz_ros2_control/blob/master/README.md</url>  <!-- 项目主页 -->
+  <url type="bugtracker">https://github.com/ros-controls/gz_ros2_control/issues</url>        <!-- 问题跟踪 -->
+  <url type="repository">https://github.com/ros-controls/gz_ros2_control</url>               <!-- 代码仓库 -->
+
+  <!-- 包作者信息 -->
+  <author>Alejandro Hernández</author>
+
+  <!-- 构建工具依赖 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>  <!-- ROS2 CMake 构建工具 -->
+
+  <!-- 编译时依赖的包 -->
+  <build_depend>control_msgs</build_depend>     <!-- 控制消息类型 -->
+  <build_depend>geometry_msgs</build_depend>    <!-- 几何消息类型 -->
+  <build_depend>rclcpp</build_depend>           <!-- ROS2 C++ 客户端库 -->
+  <build_depend>rclcpp_action</build_depend>    <!-- ROS2 动作客户端库 -->
+  <build_depend>std_msgs</build_depend>         <!-- 标准消息类型 -->
+
+  <!-- 运行时依赖的包 -->
+  <exec_depend>ament_index_python</exec_depend>     <!-- Python 包索引工具 -->
+  <exec_depend>geometry_msgs</exec_depend>          <!-- 几何消息类型 -->
+  <exec_depend>launch_ros</exec_depend>             <!-- ROS2 启动系统 -->
+  <exec_depend>launch</exec_depend>                 <!-- 通用启动系统 -->
+  <exec_depend>rclcpp</exec_depend>                 <!-- ROS2 C++ 客户端库 -->
+  <exec_depend>robot_state_publisher</exec_depend>  <!-- 机器人状态发布器 -->
+  <exec_depend>ros_gz_bridge</exec_depend>          <!-- ROS-Gazebo 桥接器 -->
+  <exec_depend>ros_gz_sim</exec_depend>             <!-- ROS-Gazebo 仿真接口 -->
+  <exec_depend>ros2launch</exec_depend>             <!-- ROS2 启动命令工具 -->
+  <exec_depend>std_msgs</exec_depend>               <!-- 标准消息类型 -->
+  <exec_depend>xacro</exec_depend>                  <!-- XML 宏处理器 -->
+
+  <!-- ROS2 控制系统相关依赖 -->
+  <depend>ros2_control_cmake</depend>                           <!-- ROS2 控制系统 CMake 工具 -->
+  <exec_depend>ackermann_steering_controller</exec_depend>      <!-- 阿克曼转向控制器 -->
+  <exec_depend>control_msgs</exec_depend>                      <!-- 控制消息类型 -->
+  <exec_depend>diff_drive_controller</exec_depend>             <!-- 差分驱动控制器 -->
+  <exec_depend>effort_controllers</exec_depend>                <!-- 力矩控制器 -->
+  <exec_depend>force_torque_sensor_broadcaster</exec_depend>   <!-- 力矩传感器广播器 -->
+  <exec_depend>gz_ros2_control</exec_depend>                   <!-- Gazebo ROS2 控制接口 -->
+  <exec_depend>hardware_interface</exec_depend>                <!-- 硬件接口 -->
+  <exec_depend>imu_sensor_broadcaster</exec_depend>            <!-- IMU 传感器广播器 -->
+  <exec_depend>joint_state_broadcaster</exec_depend>           <!-- 关节状态广播器 -->
+  <exec_depend>joint_trajectory_controller</exec_depend>        <!-- 关节轨迹控制器 -->
+  <exec_depend>mecanum_drive_controller</exec_depend>          <!-- 麦克纳姆轮驱动控制器 -->
+  <exec_depend>ros2controlcli</exec_depend>                    <!-- ROS2 控制命令行工具 -->
+  <exec_depend>tricycle_steering_controller</exec_depend>       <!-- 三轮转向控制器 -->
+  <exec_depend>velocity_controllers</exec_depend>              <!-- 速度控制器 -->
+
+  <!-- 测试时依赖的包 -->
+  <test_depend>ament_lint_auto</test_depend>    <!-- 自动代码检查工具 -->
+  <test_depend>ament_lint_common</test_depend>  <!-- 通用代码检查工具 -->
+
+  <!-- 导出信息 -->
+  <export>
+    <build_type>ament_cmake</build_type>  <!-- 指定使用 ament_cmake 构建类型 -->
+  </export>
+</package>

@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<!-- RRBot的ros2_control硬件配置 -->
+<!-- 定义了硬件接口、关节配置和控制器接口 -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- RRBot的ros2_control宏定义 -->
+  <xacro:macro name="rrbot_ros2_control" params="name prefix">
+
+    <!-- ros2_control系统定义 -->
+    <ros2_control name="${name}" type="system">
+      <!-- 硬件接口配置 -->
+      <hardware>
+        <!-- 使用的硬件插件 -->
+        <plugin>ros2_control_demo_example_1/RRBotSystemPositionOnlyHardware</plugin>
+        <!-- 硬件启动延迟时间（秒） -->
+        <param name="example_param_hw_start_duration_sec">0</param>
+        <!-- 硬件停止延迟时间（秒） -->
+        <param name="example_param_hw_stop_duration_sec">3.0</param>
+        <!-- 硬件减速因子（模拟用） -->
+        <param name="example_param_hw_slowdown">100</param>
+      </hardware>
+
+      <!-- 关节1配置 -->
+      <joint name="${prefix}joint1">
+        <!-- 位置命令接口 -->
+        <command_interface name="position">
+          <!-- 位置限制范围（弧度） -->
+          <param name="min">-1</param>
+          <param name="max">1</param>
+        </command_interface>
+        <!-- 位置状态接口 -->
+        <state_interface name="position"/>
+      </joint>
+      
+      <!-- 关节2配置 -->
+      <joint name="${prefix}joint2">
+        <!-- 位置命令接口 -->
+        <command_interface name="position">
+          <!-- 位置限制范围（弧度） -->
+          <param name="min">-1</param>
+          <param name="max">1</param>
+        </command_interface>
+        <!-- 位置状态接口 -->
+        <state_interface name="position"/>
+      </joint>
+    </ros2_control>
+
+  </xacro:macro>
+
+</robot>

@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ros2_control_demo_example_1</name>  <!-- 包名称：ros2_control演示示例1 -->
+  <version>0.0.0</version>  <!-- 版本号 -->
+  <description>Demo package of `ros2_control` hardware for RRbot.</description>  <!-- 包描述：RRbot的ros2_control硬件演示包 -->
+
+  <!-- 维护者信息 -->
+  <maintainer email="denis.stogl@stoglrobotics.de">Dr.-Ing. Denis Štogl</maintainer>
+  <maintainer email="bence.magyar.robotics@gmail.com">Bence Magyar</maintainer>
+  <maintainer email="christoph.froehlich@ait.ac.at">Christoph Froehlich</maintainer>
+  <maintainer email="sai.kishor@pal-robotics.com">Sai Kishor Kothakota</maintainer>
+
+  <license>Apache-2.0</license>  <!-- 许可证：Apache 2.0 -->
+
+  <author email="denis.stogl@stoglrobotics.de">Dr.-Ing. Denis Štogl</author>  <!-- 作者信息 -->
+
+  <!-- 构建工具依赖 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>  <!-- ROS2构建系统 -->
+  <build_depend>ros2_control_cmake</build_depend>  <!-- ros2_control构建配置 -->
+
+  <!-- 通用依赖（构建和运行都需要） -->
+  <depend>backward_ros</depend>  <!-- 用于调试和堆栈回溯 -->
+  <depend>hardware_interface</depend>  <!-- 硬件接口包 -->
+  <depend>pluginlib</depend>  <!-- 插件库 -->
+  <depend>rclcpp</depend>  <!-- ROS2 C++客户端库 -->
+  <depend>rclcpp_lifecycle</depend>  <!-- ROS2生命周期管理 -->
+
+  <!-- 执行依赖（运行时需要的包） -->
+  <exec_depend>controller_manager</exec_depend>  <!-- 控制器管理器 -->
+  <exec_depend>forward_command_controller</exec_depend>  <!-- 前向命令控制器 -->
+  <exec_depend>joint_state_broadcaster</exec_depend>  <!-- 关节状态广播器 -->
+  <exec_depend>joint_state_publisher_gui</exec_depend>  <!-- 关节状态发布器GUI -->
+  <exec_depend>joint_trajectory_controller</exec_depend>  <!-- 关节轨迹控制器 -->
+  <exec_depend>robot_state_publisher</exec_depend>  <!-- 机器人状态发布器 -->
+  <exec_depend>ros2_control_demo_description</exec_depend>  <!-- ros2_control演示描述包 -->
+  <exec_depend>ros2_controllers_test_nodes</exec_depend>  <!-- 控制器测试节点 -->
+  <exec_depend>ros2controlcli</exec_depend>  <!-- ros2_control命令行工具 -->
+  <exec_depend>ros2launch</exec_depend>  <!-- ROS2启动系统 -->
+  <exec_depend>rqt_joint_trajectory_controller</exec_depend>  <!-- 关节轨迹控制器GUI -->
+  <exec_depend>rviz2</exec_depend>  <!-- ROS2可视化工具 -->
+  <exec_depend>xacro</exec_depend>  <!-- Xacro宏处理器 -->
+
+  <!-- 测试依赖 -->
+  <test_depend>ament_cmake_pytest</test_depend>  <!-- pytest测试框架 -->
+  <test_depend>launch_testing</test_depend>  <!-- 启动测试工具 -->
+  <test_depend>launch</test_depend>  <!-- 启动系统 -->
+  <test_depend>liburdfdom-tools</test_depend>  <!-- URDF工具 -->
+  <test_depend>rclpy</test_depend>  <!-- ROS2 Python客户端库 -->
+
+  <!-- 导出配置 -->
+  <export>
+    <build_type>ament_cmake</build_type>  <!-- 构建类型：ament_cmake -->
+  </export>
+</package>

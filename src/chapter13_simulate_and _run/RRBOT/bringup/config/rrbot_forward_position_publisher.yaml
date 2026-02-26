@@ -1,0 +1,20 @@
+# 前向位置控制器发布器配置
+# 定义了用于测试的关节位置序列
+
+publisher_forward_position_controller:
+  ros__parameters:
+    # 发布间隔时间（秒）
+    wait_sec_between_publish: 5
+    
+    # 发布的话题名称
+    publish_topic: "/forward_position_controller/commands"
+
+    # 目标位置序列名称列表
+    goal_names: ["pos1", "pos2", "pos3", "pos4"]
+    
+    # 具体的目标位置值（弧度）
+    # 每个数组对应两个关节的目标位置 [joint1, joint2]
+    pos1: [0.785, 0.785]    # 位置1：两个关节都转到45度
+    pos2: [0.0, 0.0]        # 位置2：两个关节都回到0度
+    pos3: [-0.785, -0.785]  # 位置3：两个关节都转到-45度
+    pos4: [0.0, 0.0]        # 位置4：两个关节都回到0度

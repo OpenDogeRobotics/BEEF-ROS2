@@ -1,0 +1,37 @@
+# 小车力矩控制器配置文件
+# 用于配置基于力矩控制的滑动小车控制器参数
+
+controller_manager:
+  ros__parameters:
+    update_rate: 1000  # 控制器更新频率，单位：Hz（高频率适合力矩控制）
+
+    # 关节状态广播器配置
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster  # 广播所有关节状态
+
+# 关节轨迹控制器配置（力矩控制模式）
+joint_trajectory_controller:
+  ros__parameters:
+    type: joint_trajectory_controller/JointTrajectoryController  # 关节轨迹控制器类型
+    
+    # 控制的关节列表
+    joints:
+      - slider_to_cart  # 滑动小车关节名称
+    
+    # 命令接口配置
+    command_interfaces:
+      - effort  # 使用力矩命令接口
+    
+    # 状态接口配置
+    state_interfaces:
+      - position  # 位置状态反馈
+      - velocity  # 速度状态反馈
+    
+    # PID控制器增益参数
+    gains:
+      slider_to_cart:  # 对应关节的PID参数
+        p: 100.0        # 比例增益
+        i: 0.0          # 积分增益
+        d: 10.0         # 微分增益
+        i_clamp: 0.0    # 积分限幅值
+        antiwindup: false  # 是否启用抗积分饱和

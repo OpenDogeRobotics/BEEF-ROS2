@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>tf2_demo_python</name>
+  <version>0.0.1</version>
+  <description>TF2演示包（Python版），包含静态、动态、固定帧广播器和监听器</description>
+  <maintainer email="mastwet@todo.todo">mastwet</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>turtlesim</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+</package> 

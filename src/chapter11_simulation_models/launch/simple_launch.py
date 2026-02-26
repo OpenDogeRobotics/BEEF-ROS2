@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+import os
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+
+def generate_launch_description():
+    # 获取包路径
+    pkg_share = FindPackageShare('gazebo_robot_sim')
+    
+    # 声明参数
+    world_file = LaunchConfiguration('world_file')
+    use_sim_time = LaunchConfiguration('use_sim_time')
+    urdf_file = LaunchConfiguration('urdf_file')
+    
+    # 启动Gazebo
+    gazebo = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource([
+            PathJoinSubstitution([
+                FindPackageShare('gazebo_ros'),
+                'launch',
+                'gazebo.launch.py'
+            ])
+        ]),
+        launch_arguments={
+            'world': PathJoinSubstitution([pkg_share, 'worlds', world_file]),
+            'use_sim_time': use_sim_time
+        }.items()
+    )
+    
+    # 启动机器人状态发布器
+    robot_state_publisher = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        name='robot_state_publisher',
+        output='screen',
+        parameters=[{
+            'use_sim_time': use_sim_time,
+            'robot_description': PathJoinSubstitution([pkg_share, 'urdf', urdf_file])
+        }]
+    )
+    
+    # 启动关节状态发布器
+    joint_state_publisher = Node(
+        package='joint_state_publisher',
+        executable='joint_state_publisher',
+        name='joint_state_publisher',
+        output='screen',
+        parameters=[{'use_sim_time': use_sim_time}]
+    )
+    
+    return LaunchDescription([
+        DeclareLaunchArgument('world_file', default_value='empty_world.world'),
+        DeclareLaunchArgument('use_sim_time', default_value='true'),
+        DeclareLaunchArgument('urdf_file', default_value='my_robot.urdf.xacro'),
+        gazebo,
+        robot_state_publisher,
+        joint_state_publisher
+    ]) 

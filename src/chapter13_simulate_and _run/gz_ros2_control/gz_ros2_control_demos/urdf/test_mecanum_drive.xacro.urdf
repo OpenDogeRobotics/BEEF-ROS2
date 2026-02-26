@@ -1,0 +1,268 @@
+<?xml version="1.0"?>
+<!-- 
+文件说明：test_mecanum_drive.xacro.urdf
+用途：此文件定义了一个麦克纳姆轮驱动的机器人模型，用于Gazebo仿真环境。
+要点：
+- 使用了麦克纳姆轮的特殊摩擦模型来实现横向移动能力
+- 包含了四个独立驱动的轮子
+- 定义了机器人的物理属性和视觉外观
+- 配置了ros2_control硬件接口以支持控制
+-->
+<robot name="mecanum_vehicle" xmlns:xacro="http://www.ros.org/wiki/xacro" xmlns:gz="http://gazebosim.org/schema">
+  <!-- 材料定义 -->
+  <material name="orange">
+    <color rgba="0.8 0.4 0.0 1.0"/>
+  </material>
+  <material name="black">
+    <color rgba="0 0 0 1.0"/>
+  </material>
+  <material name="white">
+    <color rgba="1 1 1 1.0"/>
+  </material>
+
+  <!-- 机体底座（底盘）chassis 链接定义：包含碰撞体、可视化与惯量 -->
+  <link name="base_link">
+    <collision>
+      <origin xyz="0 0 0.5" rpy="0 0 0"/>
+      <geometry>
+        <box size="2 1 0.5"/>
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0.5" rpy="0 0 0"/>
+      <geometry>
+        <box size="2 1 0.5"/>
+      </geometry>
+      <material name="orange"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 -0 0.5" rpy="0 0 0"/>
+      <mass value="1.5"/>
+      <inertia
+        ixx="0.13"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="0.42"
+        iyz="0.0"
+        izz="0.48"/>
+    </inertial>
+  </link>
+
+  <!-- 前左轮 -->
+  <joint name="front_left_wheel_joint" type="continuous">
+    <origin xyz="0.6 0.5 0.3" rpy="-${pi/2} 0 0"/>
+    <parent link="base_link"/>
+    <child link="front_left_wheel"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="0.2"/>
+  </joint>
+  <link name="front_left_wheel">
+    <collision>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+    </collision>
+    <visual>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <inertial>
+      <mass value="2"/>
+      <inertia ixx="0.145"
+               ixy="0.0"
+               ixz="0.0"
+               iyy="0.145"
+               iyz="0.0"
+               izz="0.125"/>
+    </inertial>
+  </link>
+
+  <!-- 前右轮 -->
+  <joint name="front_right_wheel_joint" type="continuous">
+    <origin xyz="0.6 -0.5 0.3" rpy="-${pi/2} 0 0"/>
+    <parent link="base_link"/>
+    <child link="front_right_wheel"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="0.2"/>
+  </joint>
+  <link name="front_right_wheel">
+    <collision>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+    </collision>
+    <visual>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <inertial>
+      <mass value="2"/>
+      <inertia ixx="0.145"
+               ixy="0.0"
+               ixz="0.0"
+               iyy="0.145"
+               iyz="0.0"
+               izz="0.125"/>
+      </inertial>
+  </link>
+
+  <!-- 后左轮 -->
+  <joint name="rear_left_wheel_joint" type="continuous">
+    <origin xyz="-0.6 0.5 0.3" rpy="-${pi/2} 0 0"/>
+    <parent link="base_link"/>
+    <child link="rear_left_wheel"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="0.2"/>
+  </joint>
+  <link name="rear_left_wheel">
+    <collision>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+    </collision>
+    <visual>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <inertial>
+      <mass value="2"/>
+      <inertia ixx="0.145"
+               ixy="0.0"
+               ixz="0.0"
+               iyy="0.145"
+               iyz="0.0"
+               izz="0.125"/>
+    </inertial>
+  </link>
+
+  <!-- 后右轮 -->
+  <joint name="rear_right_wheel_joint" type="continuous">
+    <origin xyz="-0.6 -0.5 0.3" rpy="-${pi/2} 0 0"/>
+    <parent link="base_link"/>
+    <child link="rear_right_wheel"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="0.2"/>
+  </joint>
+  <link name="rear_right_wheel">
+    <collision>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+    </collision>
+    <visual>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <inertial>
+      <mass value="2"/>
+      <inertia ixx="0.145"
+               ixy="0.0"
+               ixz="0.0"
+               iyy="0.145"
+               iyz="0.0"
+               izz="0.125"/>
+      </inertial>
+  </link>
+
+  <!-- 为了在Gazebo中模拟麦克纳姆轮的横向移动能力，需要自定义摩擦模型 -->
+  <gazebo reference='front_left_wheel'>
+    <collision>
+      <surface>
+        <friction>
+          <ode>
+            <mu>1.0</mu>
+            <mu2>0.0</mu2>
+            <fdir1 gz:expressed_in="base_link">1 -1 0</fdir1>
+          </ode>
+        </friction>
+      </surface>
+    </collision>
+  </gazebo>
+  <gazebo reference='front_right_wheel'>
+    <collision>
+      <surface>
+        <friction>
+          <ode>
+            <mu>1.0</mu>
+            <mu2>0.0</mu2>
+            <fdir1 gz:expressed_in="base_link">1 1 0</fdir1>
+          </ode>
+        </friction>
+      </surface>
+    </collision>
+  </gazebo>
+  <gazebo reference='rear_left_wheel'>
+    <collision>
+      <surface>
+        <friction>
+          <ode>
+            <mu>1.0</mu>
+            <mu2>0.0</mu2>
+            <fdir1 gz:expressed_in="base_link">1 1 0</fdir1>
+          </ode>
+        </friction>
+      </surface>
+    </collision>
+  </gazebo>
+  <gazebo reference='rear_right_wheel'>
+    <collision>
+      <surface>
+        <friction>
+          <ode>
+            <mu>1.0</mu>
+            <mu2>0.0</mu2>
+            <fdir1 gz:expressed_in="base_link">1 -1 0</fdir1>
+          </ode>
+        </friction>
+      </surface>
+    </collision>
+  </gazebo>
+
+  <!-- 定义车辆的硬件、命令和状态接口 -->
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      <param name="xacro_file">$(find gz_ros2_control_demos)/urdf/test_mecanum_drive.xacro.urdf</param>
+    </hardware>
+    <joint name="front_left_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-10</param>
+        <param name="max">10</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="front_right_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-10</param>
+        <param name="max">10</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rear_left_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-10</param>
+        <param name="max">10</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rear_right_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-10</param>
+        <param name="max">10</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+</robot>

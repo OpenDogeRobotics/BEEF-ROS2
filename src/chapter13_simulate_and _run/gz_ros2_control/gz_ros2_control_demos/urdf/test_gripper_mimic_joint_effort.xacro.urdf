@@ -1,0 +1,130 @@
+<?xml version="1.0" ?>
+<!--
+  文件说明：
+  这是一个用于Gazebo仿真的URDF（Unified Robot Description Format）文件，
+  定义了一个带有仿形关节（mimic joint）的夹爪模型，并配置了ROS2 Control接口，
+  用于力控制（effort control）。
+
+  主要特点：
+  - 包含世界链接、基座链接、左右手指链接。
+  - 定义了世界到基座的固定关节，以及左右手指的棱柱关节。
+  - 左手指关节通过mimic标签仿形右手指关节的运动。
+  - 配置了ROS2 Control系统，用于通过力控制右手指的运动。
+  - Gazebo材质和插件配置，用于可视化和仿真。
+
+  用途：
+  - 在Gazebo中模拟带有仿形关节的夹爪运动。
+  - 通过ROS2 Control接口对夹爪进行力控制。
+-->
+<robot name="gripper">
+  <!-- 世界链接定义：作为机器人模型的参考系 -->
+  <link name="world"/>
+  <!-- 基座链接定义：包含可视化、碰撞体与惯量 -->
+  <link name="base">
+    <visual>
+      <geometry>
+        <box size="0.5 1 1"/>
+      </geometry>
+      <origin xyz="0 0 0.5"/>
+      <material name="violet">
+        <color rgba="0.4 0.18 0.57 1.0" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.5 1 1"/>
+      </geometry>
+      <origin xyz="0 0 0.5"/>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.5"/>
+      <mass value="50"/>
+      <inertia ixx="8.3333299999999994" ixy="0.0" ixz="0.0" iyy="5.2083300000000001" iyz="0.0" izz="5.2083300000000001"/>
+    </inertial>
+  </link>
+  <!-- 右手指链接定义：包含可视化与惯量 -->
+  <link name="finger_right">
+    <visual>
+      <geometry>
+        <box size="0.4 0.1 1"/>
+      </geometry>
+      <origin xyz="0 0.05 0.5"/>
+      <material name="grey">
+        <color rgba="0.2 0.2 0.2 1"/>
+      </material>
+    </visual>
+    <inertial>
+      <origin xyz="0 0.05 0.5"/>
+      <mass value="4"/>
+      <inertia ixx="0.33666700000000001" ixy="0.0" ixz="0.0" iyy="0.38666700000000001" iyz="0.0" izz="0.056666700000000003"/>
+    </inertial>
+  </link>
+  <!-- 左手指链接定义：包含可视化与惯量 -->
+  <link name="finger_left">
+    <visual>
+      <geometry>
+        <box size="0.4 0.1 1"/>
+      </geometry>
+      <origin xyz="0 0.05 0.5"/>
+      <material name="grey">
+        <color rgba="0.2 0.2 0.2 1"/>
+      </material>
+    </visual>
+    <inertial>
+      <origin xyz="0 0.05 0.5"/>
+      <mass value="4"/>
+      <inertia ixx="0.33666700000000001" ixy="0.0" ixz="0.0" iyy="0.38666700000000001" iyz="0.0" izz="0.056666700000000003"/>
+    </inertial>
+  </link>
+  <!-- 世界到基座的固定关节：将基座固定在世界坐标系中 -->
+  <joint name="world_to_base" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="world"/>
+    <child link="base"/>
+  </joint>
+  <!-- 右手指的棱柱关节：允许右手指沿Y轴移动 -->
+  <joint name="right_finger_joint" type="prismatic">
+    <axis xyz="0 1 0"/>
+    <origin xyz="0.0 -0.48 1" rpy="0.0 0.0 0.0"/>
+    <parent link="base"/>
+    <child link="finger_right"/>
+    <limit effort="1000.0" lower="0" upper="0.38" velocity="10"/>
+  </joint>
+  <!-- 左手指的棱柱关节：通过mimic标签仿形右手指关节的运动 -->
+  <joint name="left_finger_joint" type="prismatic">
+    <mimic joint="right_finger_joint"/>
+    <axis xyz="0 1 0"/>
+    <origin xyz="0.0 0.48 1" rpy="0.0 0.0 3.1415926535"/>
+    <parent link="base"/>
+    <child link="finger_left"/>
+    <limit effort="1000.0" lower="0" upper="0.38" velocity="10"/>
+  </joint>
+  <!-- ROS2 Control系统配置：定义硬件接口和关节控制器 -->
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <!-- 右手指关节的力控制接口 -->
+    <joint name="right_finger_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position">
+        <param name="initial_value">0.15</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <!-- 左手指关节的状态接口 -->
+    <joint name="left_finger_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </ros2_control>
+
+  <!-- Gazebo插件配置：加载ROS2 Control系统插件 -->
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find gz_ros2_control_demos)/config/gripper_controller_effort.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>

@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>chapter09_testing_debugging_python</name>
+  <version>0.0.1</version>
+  <description>第9章：ROS2测试与调试（Python版）例程</description>
+  <maintainer email="mastwet@todo.todo">mastwet</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+</package> 

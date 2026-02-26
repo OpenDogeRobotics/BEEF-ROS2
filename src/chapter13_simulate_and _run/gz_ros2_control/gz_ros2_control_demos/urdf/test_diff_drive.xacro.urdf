@@ -1,0 +1,203 @@
+<?xml version="1.0"?>
+<!--
+文件: test_diff_drive.xacro.urdf
+说明: 差速驱动(Diff Drive)机器人URDF/xacro示例。
+用途: 配合 ros_gz_sim 与 ros2_control，在 Gazebo 中演示差速驱动控制器。
+要点:
+- 通过 <xacro:arg name="namespace"/> 可将控制器与话题置于命名空间下；
+- <ros2_control> 块声明硬件插件与关节的命令/状态接口；
+- <gazebo> 插件加载 gz_ros2_control，并引用控制器参数YAML；
+- 本文件仅添加中文注释，不改变模型与控制接口逻辑。
+-->
+<robot name="diff_drive" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- 命名空间参数：用于将控制相关话题放入指定命名空间，例如 r1 -->
+  <xacro:arg name="namespace" default="" />
+
+  <!-- 材质定义：用于可视化外观 -->
+  <material name="orange">
+    <color rgba="0.8 0.4 0.0 1.0"/>
+  </material>
+
+  <material name="black">
+    <color rgba="0 0 0 1.0"/>
+  </material>
+
+  <material name="white">
+    <color rgba="1 1 1 1.0"/>
+  </material>
+  <!-- 机体底座（底盘）chassis 链接定义：包含碰撞体、可视化与惯量 -->
+  <link name="chassis">
+    <collision>
+      <origin xyz="-0.151427 -0 0.5" rpy="0 0 0"/>
+      <geometry>
+        <box size="2.01142 1 0.568726"/>
+      </geometry>
+    </collision>
+
+    <visual>
+      <origin xyz="-0.151427 -0 0.5" rpy="0 0 0"/>
+      <geometry>
+        <box size="2.01142 1 0.568726"/>
+      </geometry>
+      <material name="orange"/>
+    </visual>
+
+    <inertial>
+      <origin xyz="-0.151427 -0 0.5" rpy="0 0 0"/>
+      <mass value="1.14395"/>
+      <inertia
+        ixx="0.126164"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="0.416519"
+        iyz="0.0"
+        izz="0.481014"/>
+    </inertial>
+  </link>
+
+  <!-- 左轮关节：连续旋转，用于速度控制；设置了阻尼 -->
+  <joint name="left_wheel_joint" type="continuous">
+    <origin xyz="0.554283 0.625029 0.3" rpy="-1.5707 0 0"/>
+    <parent link="chassis"/>
+    <child link="left_wheel"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="0.2"/>
+  </joint>
+
+  <!-- 左轮链接：定义碰撞、可视化与惯量属性 -->
+  <link name="left_wheel">
+    <collision>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+    </collision>
+
+    <visual>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+
+    <inertial>
+      <mass value="2"/>
+      <inertia ixx="0.145833"
+               ixy="0.0"
+               ixz="0.0"
+               iyy="0.145833"
+               iyz="0.0"
+               izz="0.125"/>
+    </inertial>
+  </link>
+
+  <!-- 右轮关节：连续旋转，用于速度控制；设置了阻尼 -->
+  <joint name="right_wheel_joint" type="continuous">
+    <origin xyz="0.554283 -0.625029 0.3" rpy="-1.5707 0 0"/>
+    <parent link="chassis"/>
+    <child link="right_wheel"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="0.2"/>
+  </joint>
+
+  <!-- 右轮链接：定义碰撞、可视化与惯量属性 -->
+  <link name="right_wheel">
+    <collision>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+    </collision>
+
+    <visual>
+      <geometry>
+        <sphere radius="0.3"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+
+    <inertial>
+      <mass value="2"/>
+      <inertia ixx="0.145833"
+               ixy="0.0"
+               ixz="0.0"
+               iyy="0.145833"
+               iyz="0.0"
+               izz="0.125"/>
+      </inertial>
+  </link>
+
+  <!-- 万向轮（脚轮）用于支撑与稳定，固定关节 -->
+  <joint name="caster_joint" type="fixed">
+    <origin xyz="-0.957138 -0 0.2" rpy="0 0 0"/>
+    <parent link="chassis"/>
+    <child link="caster"/>
+  </joint>
+
+  <!-- 万向轮链接：简化为小球 -->
+  <link name="caster">
+    <collision>
+      <geometry>
+        <sphere radius="0.2"/>
+      </geometry>
+    </collision>
+
+    <visual>
+      <geometry>
+        <sphere radius="0.2"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+
+    <inertial>
+      <origin xyz="-0.957138 -0 0.2" rpy="0 0 0"/>
+      <mass value="0.005"/>
+      <inertia
+        ixx="0.1"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="0.1"
+        iyz="0.0"
+        izz="0.1"/>
+    </inertial>
+  </link>
+
+  <!-- ros2_control：声明硬件插件与关节接口
+       - GazeboSimSystem 作为系统插件
+       - 两个车轮关节提供 velocity 命令接口，以及 position/velocity 状态接口
+  -->
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="left_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-1</param>
+        <param name="max">1</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="right_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-1</param>
+        <param name="max">1</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <!-- Gazebo 插件：加载 gz_ros2_control，并指定控制器参数文件
+       - <ros><namespace> 使用 xacro 参数注入命名空间
+       - <parameters> 引用控制器 YAML（包含 controller_manager 配置）
+  -->
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <ros>
+        <namespace>$(arg namespace)</namespace>
+      </ros>
+      <parameters>$(find gz_ros2_control_demos)/config/diff_drive_controller.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>

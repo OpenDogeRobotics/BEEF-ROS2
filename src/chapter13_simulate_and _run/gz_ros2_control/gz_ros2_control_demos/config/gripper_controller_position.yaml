@@ -1,0 +1,22 @@
+# 夹爪位置控制器配置文件
+# 用于配置基于位置控制的机器人夹爪控制器参数
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # 控制器更新频率，单位：Hz
+
+    # 关节状态广播器配置
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster  # 广播所有关节状态
+
+# 夹爪控制器配置（位置控制模式）
+gripper_controller:
+  ros__parameters:
+    type: forward_command_controller/ForwardCommandController  # 前向命令控制器类型
+    
+    # 控制的关节列表
+    joints:
+      - right_finger_joint  # 右手指关节名称
+    
+    # 控制接口类型
+    interface_name: position  # 使用位置控制接口

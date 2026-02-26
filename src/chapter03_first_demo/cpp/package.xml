@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>cpp_interface_demo</name>
+  <version>0.0.0</version>
+  <description>第四章接口开发实战例程</description>
+  <maintainer email="mastwet@todo.todo">mastwet</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>custom_interfaces</depend>
+</package> 

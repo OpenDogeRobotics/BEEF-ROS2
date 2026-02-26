@@ -1,0 +1,245 @@
+<?xml version="1.0"?>
+<!-- 
+文件说明：test_ackermann_drive.xacro.urdf
+用途：此文件定义了一个阿克曼转向（Ackermann steering）的机器人模型，用于Gazebo仿真环境。
+要点：
+- 包含了后轮驱动和前轮转向的配置
+- 定义了机器人的物理属性和视觉外观
+- 配置了ros2_control硬件接口以支持控制
+-->
+<robot name="ackermann_drive" xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- 材料定义：定义了机器人模型中使用的各种颜色材料 -->
+  <material name="Black">
+    <color rgba="0 0 0 1" />
+  </material>
+  <material name="Grey">
+    <color rgba="0.8 0.8 0.8 1" />
+  </material>
+  <material name="Orange">
+    <color rgba="1 0.6 0 1" />
+  </material>
+  <material name="White">
+    <color rgba="1 1 1 1" />
+  </material>
+
+  <!-- 基础链接：作为机器人模型的根链接，用于整体定位 -->
+  <link name="base_link" />
+
+  <!-- 车身部分：定义了机器人的主体结构，包括碰撞、视觉和惯性属性 -->
+  <link name="chassis">
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="2 1 0.5" />
+      </geometry>
+    </collision>
+
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="2 1 0.5" />
+      </geometry>
+      <material name="Orange" />
+    </visual>
+
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="100" />
+      <inertia ixx="10.4" ixy="0.0" ixz="0.0" iyy="35.4" iyz="0.0" izz="41.66" />
+    </inertial>
+  </link>
+
+  <!-- 车身与基础链接的固定关节：将车身固定在基础链接上 -->
+  <joint name="chassis_joint" type="fixed">
+    <origin xyz="0.8 0 0.5" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="chassis" />
+  </joint>
+
+  <!-- 后左轮链接：定义后左轮的物理和视觉属性 -->
+  <link name="rear_left_wheel">
+    <collision>
+      <geometry>
+        <cylinder length="0.08" radius="0.3" />
+      </geometry>
+    </collision>
+    <visual>
+      <geometry>
+        <cylinder length="0.08" radius="0.3" />
+      </geometry>
+      <material name="Black" />
+    </visual>
+
+    <inertial>
+      <mass value="11.3" />
+      <inertia ixx="0.26" ixy="0.0" ixz="0.0" iyy="0.26" iyz="0.0" izz="0.51" />
+    </inertial>
+  </link>
+
+  <!-- 后左轮与车身的连续关节：允许后左轮自由旋转 -->
+  <joint name="rear_left_wheel_joint" type="continuous">
+    <origin xyz="-0.8 0.5 -0.2" rpy="-1.57 0 0" />
+    <parent link="chassis" />
+    <child link="rear_left_wheel" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0.2" />
+  </joint>
+
+  <!-- 后右轮链接：定义后右轮的物理和视觉属性 -->
+  <link name="rear_right_wheel">
+    <collision>
+      <geometry>
+        <cylinder length="0.08" radius="0.3" />
+      </geometry>
+    </collision>
+    <visual>
+      <geometry>
+        <cylinder length="0.08" radius="0.3" />
+      </geometry>
+      <material name="Black" />
+    </visual>
+    <inertial>
+      <mass value="11.3" />
+      <inertia ixx="0.26" ixy="0.0" ixz="0.0" iyy="0.26" iyz="0.0" izz="0.51" />
+    </inertial>
+  </link>
+
+  <!-- 后右轮与车身的连续关节：允许后右轮自由旋转 -->
+  <joint name="rear_right_wheel_joint" type="continuous">
+    <origin xyz="-0.8 -0.5 -0.2" rpy="-1.57 0 0" />
+    <parent link="chassis" />
+    <child link="rear_right_wheel" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0.2" />
+  </joint>
+
+  <!-- 左转向节链接：定义左前轮转向机构的链接 -->
+  <link name="left_wheel_steering">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.002" />
+    </inertial>
+  </link>
+
+  <!-- 左转向节关节：允许左前轮转向机构旋转 -->
+  <joint name="left_wheel_steering_joint" type="revolute">
+    <origin xyz="0.9 0.5 -0.2" rpy="0 0 0" />
+    <parent link="chassis" />
+    <child link="left_wheel_steering" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0.2" />
+    <limit effort="1000.0" lower="-1.57" upper="1.57" velocity="30"/>
+  </joint>
+
+  <!-- 右转向节链接：定义右前轮转向机构的链接 -->
+  <link name="right_wheel_steering">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.002" />
+    </inertial>
+  </link>
+
+  <!-- 右转向节关节：允许右前轮转向机构旋转 -->
+  <joint name="right_wheel_steering_joint" type="revolute">
+    <origin xyz="0.9 -0.5 -0.2" rpy="0 0 0" />
+    <parent link="chassis" />
+    <child link="right_wheel_steering" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0.2" />
+    <limit effort="1000.0" lower="-1.57" upper="1.57" velocity="30"/>
+  </joint>
+
+  <!-- 前左轮链接：定义前左轮的物理和视觉属性 -->
+  <link name="front_left_wheel">
+    <collision>
+      <geometry>
+        <cylinder length="0.08" radius="0.3" />
+      </geometry>
+    </collision>
+    <visual>
+      <geometry>
+        <cylinder length="0.08" radius="0.3" />
+      </geometry>
+      <material name="Black" />
+    </visual>
+    <inertial>
+      <mass value="11.3" />
+      <inertia ixx="0.26" ixy="0.0" ixz="0.0" iyy="0.26" iyz="0.0" izz="0.51" />
+    </inertial>
+  </link>
+
+  <!-- 前左轮与左转向节的连续关节：将前左轮连接到左转向节，允许其旋转 -->
+  <joint name="front_left_wheel_joint" type="continuous">
+    <origin xyz="0 0 0" rpy="-1.57 0 0" />
+    <parent link="left_wheel_steering" />
+    <child link="front_left_wheel" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0.2" />
+  </joint>
+
+  <!-- 前右轮链接：定义前右轮的物理和视觉属性 -->
+  <link name="front_right_wheel">
+    <collision>
+      <geometry>
+        <cylinder length="0.08" radius="0.3" />
+      </geometry>
+    </collision>
+    <visual>
+      <geometry>
+        <cylinder length="0.08" radius="0.3" />
+      </geometry>
+      <material name="Black" />
+    </visual>
+    <inertial>
+      <mass value="11.3" />
+      <inertia ixx="0.26" ixy="0.0" ixz="0.0" iyy="0.26" iyz="0.0" izz="0.51" />
+    </inertial>
+  </link>
+
+  <!-- 前右轮与右转向节的连续关节：将前右轮连接到右转向节，允许其旋转 -->
+  <joint name="front_right_wheel_joint" type="continuous">
+    <origin xyz="0 0 0" rpy="-1.57 0 0" />
+    <parent link="right_wheel_steering" />
+    <child link="front_right_wheel" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0.2" />
+  </joint>
+
+  <!-- ROS2控制系统配置：定义机器人控制器接口 -->
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <!-- 后左轮关节的控制接口 -->
+    <joint name="rear_left_wheel_joint">
+      <command_interface name="velocity" />
+      <state_interface name="velocity" />
+      <state_interface name="position" />
+    </joint>
+    <!-- 后右轮关节的控制接口 -->
+    <joint name="rear_right_wheel_joint">
+      <command_interface name="velocity" />
+      <state_interface name="velocity" />
+      <state_interface name="position" />
+    </joint>
+    <!-- 左转向节关节的控制接口 -->
+    <joint name="left_wheel_steering_joint">
+      <command_interface name="position" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <!-- 右转向节关节的控制接口 -->
+    <joint name="right_wheel_steering_joint">
+      <command_interface name="position" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+  </ros2_control>
+
+  <!-- Gazebo插件配置：加载ROS2 Control系统插件 -->
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find gz_ros2_control_demos)/config/ackermann_drive_controller.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>

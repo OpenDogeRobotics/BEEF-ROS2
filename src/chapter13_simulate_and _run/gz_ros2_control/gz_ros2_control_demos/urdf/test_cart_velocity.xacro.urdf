@@ -1,0 +1,210 @@
+<?xml version="1.0" ?>
+<!--
+  文件说明：
+  这是一个用于Gazebo仿真的URDF（Unified Robot Description Format）文件，
+  定义了一个简易小车模型，并配置了ROS2 Control接口，用于速度控制。
+  该模型还包含一个IMU传感器，用于获取姿态和加速度信息。
+
+  主要特点：
+  - 包含世界链接、滑轨链接、小车链接以及两个腿部链接。
+  - 定义了世界到滑轨的固定关节，以及滑轨到小车的移动（棱柱）关节。
+  - 配置了ROS2 Control系统，用于控制小车在滑轨上的速度，并读取IMU传感器数据。
+  - Gazebo材质和插件配置，用于可视化和仿真。
+  - 特别包含了IMU传感器（imu）的配置，用于测量小车的姿态和加速度。
+
+  用途：
+  - 在Gazebo中模拟简易小车在滑轨上的运动。
+  - 通过ROS2 Control接口对小车进行速度控制。
+  - 获取小车的IMU数据，用于导航或姿态估计。
+-->
+<robot name="cartopole">
+  <!-- 世界链接定义：作为机器人模型的参考系 -->
+  <link name="world"/>
+  <!-- 滑轨链接定义：包含可视化与惯量 -->
+  <link name="slideBar">
+    <visual>
+      <geometry>
+        <box size="30 0.05 0.05"/>
+      </geometry>
+      <origin xyz="0 0 1"/>
+    </visual>
+    <inertial>
+      <mass value="100"/>
+      <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+    </inertial>
+  </link>
+  <!-- 小车链接定义：包含可视化与惯量 -->
+  <link name="cart">
+    <visual>
+      <geometry>
+        <box size="0.5 0.5 0.2"/>
+      </geometry>
+      <origin xyz="0 0 1"/>
+    </visual>
+    <inertial>
+      <mass value="1"/>
+      <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+    </inertial>
+  </link>
+
+  <!-- 腿部链接1定义：包含可视化、碰撞体与惯量 -->
+  <link name="leg1">
+    <visual>
+      <geometry>
+        <cylinder radius="0.2" length="1.0"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.2" length="1.0"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="1"/>
+      <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+    </inertial>
+  </link>
+
+  <!-- 腿部链接2定义：包含可视化、碰撞体与惯量 -->
+  <link name="leg2">
+    <visual>
+      <geometry>
+        <cylinder radius="0.2" length="1.0"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.2" length="1.0"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="1"/>
+      <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+    </inertial>
+  </link>
+  <!-- 世界到滑轨的固定关节：将滑轨固定在世界坐标系中 -->
+  <joint name="world_to_base" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 1"/>
+    <parent link="world"/>
+    <child link="slideBar"/>
+  </joint>
+  <!-- 滑轨到小车的棱柱关节：允许小车沿滑轨移动 -->
+  <joint name="slider_to_cart" type="prismatic">
+    <axis xyz="1 0 0"/>
+    <origin xyz="0.0 0.0 0.0"/>
+    <parent link="slideBar"/>
+    <child link="cart"/>
+    <limit effort="1000.0" lower="-15" upper="15" velocity="30"/>
+    <dynamics damping="0.0" friction="0.0"/>
+  </joint>
+  <!-- IMU链接定义：包含惯量 -->
+  <link name="imu">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="1.0" ixy="0" ixz="0" iyy="1.0" iyz="0" izz="1.0"/>
+    </inertial>
+  </link>
+  <!-- 小车到IMU的固定关节：将IMU固定在小车上 -->
+  <joint name="cart_to_imu" type="fixed">
+    <origin xyz="0.0 0.0 0.0"/>
+    <parent link="cart"/>
+    <child link="imu"/>
+    <dynamics damping="0.0" friction="0.0"/>
+  </joint>
+
+  <!-- 滑轨到腿部链接1的固定关节 -->
+  <joint name="slider_to_leg1" type="fixed">
+    <origin xyz="-15.0 0.0 0.5"/>
+    <parent link="slideBar"/>
+    <child link="leg1"/>
+    <dynamics damping="0.0" friction="0.0"/>
+  </joint>
+
+  <!-- 滑轨到腿部链接2的固定关节 -->
+  <joint name="slider_to_leg2" type="fixed">
+    <origin xyz="15 0.0 0.5"/>
+    <parent link="slideBar"/>
+    <child link="leg2"/>
+    <dynamics damping="0.0" friction="0.0"/>
+  </joint>
+
+  <!-- Gazebo IMU传感器配置 -->
+  <gazebo reference="imu">
+    <sensor name="cart_imu_sensor" type="imu">
+      <always_on>1</always_on>
+      <update_rate>10.0</update_rate>
+      <visualize>true</visualize>
+      <topic>imu</topic>
+    </sensor>
+  </gazebo>
+
+  <!-- ROS2 Control系统配置：定义硬件接口和关节控制器 -->
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <!-- 小车移动关节的速度控制接口 -->
+    <joint name="slider_to_cart">
+      <command_interface name="velocity">
+        <param name="min">-15</param>
+        <param name="max">15</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">1.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <!-- IMU传感器状态接口 -->
+    <sensor name="cart_imu_sensor">
+      <state_interface name="orientation.x"/>
+      <state_interface name="orientation.y"/>
+      <state_interface name="orientation.z"/>
+      <state_interface name="orientation.w"/>
+      <state_interface name="angular_velocity.x"/>
+      <state_interface name="angular_velocity.y"/>
+      <state_interface name="angular_velocity.z"/>
+      <state_interface name="linear_acceleration.x"/>
+      <state_interface name="linear_acceleration.y"/>
+      <state_interface name="linear_acceleration.z"/>
+    </sensor>
+  </ros2_control>
+
+  <!-- Gazebo滑轨视觉配置：设置滑轨的颜色 -->
+  <gazebo reference="slideBar">
+    <visual>
+      <material>
+        <ambient>0 0.8 0 1</ambient>
+        <diffuse>0 0.8 0 1</diffuse>
+        <specular>0 0.8 0 1</specular>
+      </material>
+    </visual>
+  </gazebo>
+
+  <!-- Gazebo小车视觉配置：设置小车的颜色 -->
+  <gazebo reference="cart">
+    <visual>
+      <material>
+        <ambient>0 0 0.8 1</ambient>
+        <diffuse>0 0 0.8 1</diffuse>
+        <specular>0 0 0.8 1</specular>
+      </material>
+    </visual>
+  </gazebo>
+
+  <gazebo>
+    <!-- Gazebo插件配置：加载ROS2 Control系统插件 -->
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find gz_ros2_control_demos)/config/cart_controller_velocity.yaml</parameters>
+    </plugin>
+    <!-- Gazebo IMU系统插件 -->
+    <plugin
+      filename="gz-sim-imu-system"
+      name="gz::sim::systems::Imu">
+    </plugin>
+  </gazebo>
+</robot>

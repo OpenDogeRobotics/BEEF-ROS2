@@ -1,0 +1,69 @@
+# 差分驱动控制器配置文件
+# 用于配置双轮差分驱动机器人的控制器参数
+
+/**/controller_manager:
+  ros__parameters:
+    update_rate: 100  # 控制器更新频率，单位：Hz
+
+    # 关节状态广播器配置
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster  # 广播所有关节状态
+
+# 差分驱动基础控制器配置
+/**/diff_drive_base_controller:
+  ros__parameters:
+    type: diff_drive_controller/DiffDriveController  # 差分驱动控制器类型
+    
+    # 轮子关节名称配置
+    left_wheel_names: ["left_wheel_joint"]   # 左轮关节名称列表
+    right_wheel_names: ["right_wheel_joint"] # 右轮关节名称列表
+
+    # 机器人几何参数
+    wheel_separation: 1.25  # 轮间距离，单位：米
+    wheel_radius: 0.3       # 轮子半径，单位：米
+    #wheels_per_side: 1     # 每侧轮子数量（实际为2，但由1个信号控制）
+
+    # 几何参数校正系数
+    wheel_separation_multiplier: 1.0    # 轮间距离校正系数
+    left_wheel_radius_multiplier: 1.0   # 左轮半径校正系数
+    right_wheel_radius_multiplier: 1.0  # 右轮半径校正系数
+
+    # 发布和坐标系配置
+    publish_rate: 50.0      # 里程计发布频率，单位：Hz
+    odom_frame_id: odom     # 里程计坐标系ID
+    base_frame_id: chassis  # 机器人基座坐标系ID
+    
+    # 协方差矩阵配置（用于里程计不确定性估计）
+    pose_covariance_diagonal : [0.001, 0.001, 0.0, 0.0, 0.0, 0.01]  # 位姿协方差对角线
+    twist_covariance_diagonal: [0.001, 0.0, 0.0, 0.0, 0.0, 0.01]    # 速度协方差对角线
+
+    # 控制模式配置
+    open_loop: false        # 是否使用开环控制（false表示闭环控制）
+    enable_odom_tf: true    # 是否发布里程计变换
+
+    # 超时和滤波配置
+    cmd_vel_timeout: 0.5    # 速度命令超时时间，单位：秒
+    #publish_limited_velocity: true      # 是否发布限制后的速度
+    #velocity_rolling_window_size: 10    # 速度滑动窗口大小
+
+    # 速度和加速度限制配置
+    # 注意：当未指定 min_* 值时，默认为 -max_* 值
+    
+    # 线性运动限制（X轴方向）
+    linear.x.has_velocity_limits: true     # 是否启用线性速度限制
+    linear.x.has_acceleration_limits: true # 是否启用线性加速度限制
+    linear.x.max_velocity: 1.0             # 最大线性速度，单位：m/s
+    linear.x.min_velocity: -1.0            # 最小线性速度，单位：m/s
+    linear.x.max_acceleration: 1.0         # 最大线性加速度，单位：m/s²
+    linear.x.max_jerk: .NAN                # 最大线性急动度（未设置）
+    linear.x.min_jerk: .NAN                # 最小线性急动度（未设置）
+
+    # 角速度运动限制（Z轴方向）
+    angular.z.has_velocity_limits: true    # 是否启用角速度限制
+    angular.z.has_acceleration_limits: true # 是否启用角加速度限制
+    angular.z.max_velocity: 1.0            # 最大角速度，单位：rad/s
+    angular.z.min_velocity: -1.0           # 最小角速度，单位：rad/s
+    angular.z.max_acceleration: 1.0        # 最大角加速度，单位：rad/s²
+    angular.z.min_acceleration: -1.0       # 最小角加速度，单位：rad/s²
+    angular.z.max_jerk: .NAN               # 最大角急动度（未设置）
+    angular.z.min_jerk: .NAN               # 最小角急动度（未设置）

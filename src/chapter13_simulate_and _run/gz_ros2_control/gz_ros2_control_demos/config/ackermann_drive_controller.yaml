@@ -1,0 +1,41 @@
+# 阿克曼转向控制器配置文件
+# 用于配置具有阿克曼转向几何结构的车辆控制器参数
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # 控制器更新频率，单位：Hz
+
+    # 关节状态广播器配置
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster  # 广播所有关节状态
+
+# 阿克曼转向控制器参数配置
+ackermann_steering_controller:
+  ros__parameters:
+    type: 'ackermann_steering_controller/AckermannSteeringController'  # 控制器类型
+    
+    # 车辆几何参数
+    wheelbase: 1.7                    # 轴距，单位：米
+    traction_track_width: 1.0         # 驱动轮轮距，单位：米
+    steering_track_width: 1.0         # 转向轮轮距，单位：米
+    traction_wheels_radius: 0.3       # 驱动轮半径，单位：米
+    steering_wheels_radius: 0.3       # 转向轮半径，单位：米
+    
+    # 控制参数
+    reference_timeout: 2.0            # 命令超时时间，单位：秒。超时后停止运动
+    open_loop: false                  # 是否使用开环控制（false表示闭环控制）
+    velocity_rolling_window_size: 10  # 速度滑动窗口大小，用于平滑速度计算
+    position_feedback: false          # 是否启用位置反馈
+    
+    # 关节名称配置
+    traction_joints_names: ['rear_right_wheel_joint', 'rear_left_wheel_joint']        # 驱动轮关节名称
+    steering_joints_names: ['right_wheel_steering_joint', 'left_wheel_steering_joint'] # 转向轮关节名称
+    
+    # 坐标系配置
+    base_frame_id: base_link          # 机器人基座坐标系
+    odom_frame_id: odom               # 里程计坐标系
+    enable_odom_tf: true              # 是否发布里程计变换
+    
+    # 协方差矩阵对角线元素（用于里程计不确定性估计）
+    twist_covariance_diagonal: [0.0, 7.0, 14.0, 21.0, 28.0, 35.0]  # 速度协方差
+    pose_covariance_diagonal: [0.0, 7.0, 14.0, 21.0, 28.0, 35.0]   # 位姿协方差

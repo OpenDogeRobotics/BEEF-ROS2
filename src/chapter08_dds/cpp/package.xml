@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>dds_demo</name>
+  <version>0.0.1</version>
+  <description>第8章DDS与ROS2示例，包含同步/异步发布订阅、服务/客户端等。</description>
+  <maintainer email="user@todo.todo">TODO Maintainer</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>example_interfaces</depend>
+  <export>
+  </export>
+</package>

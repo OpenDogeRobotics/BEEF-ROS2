@@ -1,0 +1,22 @@
+#include "rclcpp/rclcpp.hpp"
+#include "custom_interfaces/srv/add_two_ints.hpp"
+
+void add(const std::shared_ptr<custom_interfaces::srv::AddTwoInts::Request> request,
+         std::shared_ptr<custom_interfaces::srv::AddTwoInts::Response> response)
+{
+  response->sum = request->a + request->b;
+  RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "收到请求: a=%ld, b=%ld", request->a, request->b);
+  RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "返回响应: sum=%ld", response->sum);
+}
+
+int main(int argc, char * argv[])
+{
+  rclcpp::init(argc, argv);
+  std::shared_ptr<rclcpp::Node> node = rclcpp::Node::make_shared("add_two_ints_server");
+  rclcpp::Service<custom_interfaces::srv::AddTwoInts>::SharedPtr service =
+    node->create_service<custom_interfaces::srv::AddTwoInts>("add_two_ints", &add);
+  RCLCPP_INFO(node->get_logger(), "加法服务已启动，等待请求...");
+  rclcpp::spin(node);
+  rclcpp::shutdown();
+  return 0;
+} 
